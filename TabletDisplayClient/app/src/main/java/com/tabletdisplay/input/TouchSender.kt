@@ -3,6 +3,7 @@ package com.tabletdisplay.input
 import android.util.Log
 import android.view.MotionEvent
 import com.tabletdisplay.network.TcpControlChannel
+import java.util.concurrent.Executors
 
 private const val TAG = "TouchSender"
 
@@ -11,6 +12,8 @@ class TouchSender(
     private val streamWidth: Int,
     private val streamHeight: Int
 ) {
+    private val executor = Executors.newSingleThreadExecutor()
+
     fun onTouchEvent(event: MotionEvent, viewWidth: Int, viewHeight: Int): Boolean {
         val pointerIndex = event.actionIndex
         val rawX = event.getX(pointerIndex)
@@ -27,7 +30,13 @@ class TouchSender(
             else -> return false
         }
 
-        tcpChannel.sendTouchEvent(eventType, normX, normY, pressure)
+        executor.execute {
+            tcpChannel.sendTouchEvent(eventType, normX, normY, pressure)
+        }
         return true
+    }
+
+    fun release() {
+        executor.shutdown()
     }
 }

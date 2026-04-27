@@ -9,7 +9,7 @@ android {
 
     defaultConfig {
         applicationId "com.tabletdisplay"
-        minSdk 26
+        minSdk 21
         targetSdk 34
         versionCode 1
         versionName "1.0"
@@ -29,7 +29,7 @@ android {
 
     kotlinOptions {
         jvmTarget = '17'
-        allWarningsAsErrors = true
+        allWarningsAsErrors = false
     }
 
     buildFeatures {

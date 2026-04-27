@@ -1,0 +1,305 @@
+<Window x:Class="TabletDisplayServer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TabletDisplay"
+        Icon="app256.png"
+        Height="730" Width="340"
+        ResizeMode="NoResize"
+        WindowStartupLocation="Manual"
+        Background="#0D1117"
+        Closing="Window_Closing">
+
+    <Window.Resources>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="#161B22"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="16,12"/>
+        </Style>
+        <Style x:Key="LabelText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#6E7681"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+        <Style x:Key="BigValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="26"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#E6EDF3"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+        </Style>
+        <Style x:Key="Unit" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#6E7681"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="VerticalAlignment" Value="Bottom"/>
+            <Setter Property="Margin" Value="3,0,0,4"/>
+        </Style>
+        <Style x:Key="DarkCombo" TargetType="ComboBox">
+            <Setter Property="Background" Value="#21262D"/>
+            <Setter Property="Foreground" Value="#E6EDF3"/>
+            <Setter Property="BorderBrush" Value="#30363D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton Background="{TemplateBinding Background}"
+                                          BorderBrush="{TemplateBinding BorderBrush}"
+                                          BorderThickness="{TemplateBinding BorderThickness}"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                          Padding="{TemplateBinding Padding}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="6">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="20"/>
+                                                </Grid.ColumnDefinitions>
+                                                <ContentPresenter Grid.Column="0" HorizontalAlignment="Left"
+                                                                  VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                                <TextBlock Grid.Column="1" Text="▾" Foreground="#6E7681"
+                                                           VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                           FontSize="10"/>
+                                            </Grid>
+                                        </Border>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"
+                                              Margin="9,0,0,0" IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+                            <Popup IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True"
+                                   Focusable="False" PopupAnimation="Slide" Placement="Bottom">
+                                <Border Background="#21262D" BorderBrush="#30363D" BorderThickness="1"
+                                        CornerRadius="6" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="200">
+                                    <ScrollViewer><ItemsPresenter/></ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="Foreground" Value="#E6EDF3"/>
+                        <Setter Property="FontFamily" Value="Segoe UI"/>
+                        <Setter Property="FontSize" Value="12"/>
+                        <Setter Property="Padding" Value="10,7"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter Property="Background" Value="#30363D"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16,12,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>  <!-- 0 header -->
+            <RowDefinition Height="10"/>
+            <RowDefinition Height="Auto"/>  <!-- 2 status -->
+            <RowDefinition Height="10"/>
+            <RowDefinition Height="Auto"/>  <!-- 4 stats -->
+            <RowDefinition Height="10"/>
+            <RowDefinition Height="Auto"/>  <!-- 6 conexión -->
+            <RowDefinition Height="10"/>
+            <RowDefinition Height="Auto"/>  <!-- 8 monitor+res+fps -->
+            <RowDefinition Height="10"/>
+            <RowDefinition Height="Auto"/>  <!-- 10 credits -->
+        </Grid.RowDefinitions>
+
+        <!-- ── Header ── -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Ellipse x:Name="StatusDot" Grid.Column="0" Width="10" Height="10"
+                     Fill="#6E7681" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="1" Text="TabletDisplay" FontSize="18" FontWeight="SemiBold"
+                       Foreground="#E6EDF3" FontFamily="Segoe UI"
+                       VerticalAlignment="Center" Margin="10,0,0,0"/>
+            <Button Grid.Column="2" Content="⊠" ToolTip="Minimizar a bandeja"
+                    Click="MinimizeToTray_Click" Background="Transparent" Foreground="#6E7681"
+                    BorderThickness="0" FontSize="18" Cursor="Hand" Padding="4,0"/>
+        </Grid>
+
+        <!-- ── Status ── -->
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock x:Name="StatusText" Text="Iniciando..." FontSize="13" FontWeight="SemiBold"
+                           Foreground="#E6EDF3" FontFamily="Segoe UI" TextWrapping="Wrap"/>
+                <TextBlock x:Name="MonitorInfoText" Text="" FontSize="11" Foreground="#6E7681"
+                           FontFamily="Segoe UI" Margin="0,4,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ── Stats ── -->
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="8"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="FPS" Style="{StaticResource LabelText}"/>
+                    <TextBlock x:Name="FpsText" Text="—" Style="{StaticResource BigValue}"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="ENCODE" Style="{StaticResource LabelText}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="EncodeText" Text="—" Style="{StaticResource BigValue}"/>
+                        <TextBlock Text="ms" Style="{StaticResource Unit}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="SEND" Style="{StaticResource LabelText}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="SendText" Text="—" Style="{StaticResource BigValue}"/>
+                        <TextBlock Text="ms" Style="{StaticResource Unit}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="DROPPED" Style="{StaticResource LabelText}"/>
+                    <TextBlock x:Name="DroppedText" Text="—" Style="{StaticResource BigValue}"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ── Conexión ── -->
+        <Border Grid.Row="6" Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="CONEXIÓN" Style="{StaticResource LabelText}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="44"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="10"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- WiFi -->
+                    <Border Grid.Row="0" Grid.Column="0" Background="#0D419D" CornerRadius="4"
+                            Padding="4,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <TextBlock Text="WiFi" FontSize="10" FontWeight="Bold"
+                                   Foreground="#58A6FF" FontFamily="Segoe UI"/>
+                    </Border>
+                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="WifiIpText"
+                               FontFamily="Cascadia Code, Consolas" FontSize="13"
+                               Foreground="#E6EDF3" VerticalAlignment="Center" Margin="10,0,0,0"/>
+
+                    <!-- USB -->
+                    <Border Grid.Row="2" Grid.Column="0" x:Name="UsbBadge" Background="#1a2a1a" CornerRadius="4"
+                            Padding="4,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <TextBlock x:Name="UsbBadgeText" Text="USB" FontSize="10" FontWeight="Bold"
+                                   Foreground="#6E7681" FontFamily="Segoe UI"/>
+                    </Border>
+                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="UsbStatusText"
+                               Text="Sin dispositivo" FontFamily="Segoe UI"
+                               FontSize="12" Foreground="#6E7681"
+                               VerticalAlignment="Center" Margin="10,0,0,0"/>
+
+                    <!-- ADB hint -->
+                    <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" x:Name="AdbHintText"
+                               Text="Conectá el cable USB — se configura solo"
+                               FontFamily="Segoe UI" FontSize="10" Foreground="#6E7681"
+                               TextWrapping="Wrap"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- ── Monitor + Resolución + FPS + Dispositivo ── -->
+        <Border Grid.Row="8" Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="MONITOR" Style="{StaticResource LabelText}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="6"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <ComboBox x:Name="MonitorCombo" Grid.Column="0" Style="{StaticResource DarkCombo}"
+                              SelectionChanged="MonitorCombo_SelectionChanged"/>
+                    <Button Grid.Column="2" Content="✏" ToolTip="Renombrar monitor"
+                            Click="RenameMonitor_Click" Background="#21262D" Foreground="#6E7681"
+                            BorderBrush="#30363D" BorderThickness="1" FontSize="13"
+                            Width="32" Height="32" Cursor="Hand"/>
+                </Grid>
+
+                <TextBlock Text="RESOLUCIÓN" Style="{StaticResource LabelText}" Margin="0,12,0,0"/>
+                <ComboBox x:Name="ResolutionCombo" Style="{StaticResource DarkCombo}"
+                          SelectionChanged="ResolutionCombo_SelectionChanged"/>
+
+                <TextBlock Text="FPS" Style="{StaticResource LabelText}" Margin="0,12,0,0"/>
+                <ComboBox x:Name="FpsCombo" Style="{StaticResource DarkCombo}"
+                          SelectionChanged="FpsCombo_SelectionChanged"/>
+
+                <TextBlock Text="CALIDAD" Style="{StaticResource LabelText}" Margin="0,12,0,0"/>
+                <ComboBox x:Name="QualityCombo" Style="{StaticResource DarkCombo}"
+                          SelectionChanged="QualityCombo_SelectionChanged"/>
+
+                <!-- Dispositivo detectado -->
+                <Border x:Name="DevicePanel" Visibility="Collapsed" Margin="0,12,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="DISPOSITIVO" Style="{StaticResource LabelText}"/>
+                            <TextBlock x:Name="DeviceResText" Text=""
+                                       FontSize="12" Foreground="#E6EDF3" FontFamily="Segoe UI"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Adaptar" Click="AdaptResolution_Click"
+                                Background="#238636" Foreground="White" BorderThickness="0"
+                                Padding="10,5" FontFamily="Segoe UI" FontSize="11"
+                                Cursor="Hand" VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Border>
+        <!-- ── Créditos ── -->
+        <Border Grid.Row="10" Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="© 2025 Pablo Gianfortone — Todos los derechos reservados"
+                           FontSize="10" Foreground="#6E7681" FontFamily="Segoe UI"
+                           TextWrapping="Wrap"/>
+                <TextBlock Text="Prohibida su distribución sin autorización expresa del autor."
+                           FontSize="10" Foreground="#6E7681" FontFamily="Segoe UI"
+                           Margin="0,3,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

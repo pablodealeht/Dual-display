@@ -1,0 +1,20 @@
+# Build outputs
+bin/
+obj/
+publish/
+installer_output/
+
+# Android build
+TabletDisplayClient/.gradle/
+TabletDisplayClient/app/build/
+TabletDisplayClient/local.properties
+TabletDisplayClient/gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.vs/
+*.user
+*.suo
+.idea/
+
+# Misc
+*.pdb

@@ -15,6 +15,11 @@ public sealed class ServerConfig
     public int ListenPort { get; set; } = 5000;
     public string EncoderPreference { get; set; } = "auto";
     public bool VirtualMonitorEnabled { get; set; } = false;
+    public Dictionary<string, string> MonitorNames { get; set; } = new();
 
     public int TcpControlPort => ListenPort + 1;
+
+    public string GetMonitorName(int index, string defaultName) =>
+        MonitorNames.TryGetValue(index.ToString(), out var name) && !string.IsNullOrWhiteSpace(name)
+            ? name : defaultName;
 }

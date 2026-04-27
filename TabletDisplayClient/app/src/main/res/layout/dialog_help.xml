@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#161B22"
+    android:padding="24dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="¿Cómo conectarse?"
+            android:textColor="#E6EDF3"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="20dp" />
+
+        <!-- WiFi -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="📶  Por WiFi"
+            android:textColor="#58A6FF"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="1. Conectá tu celular a la misma red WiFi que la computadora.\n\n2. Abrí TabletDisplay en la computadora — aparece en la barra de tareas abajo a la derecha.\n\n3. En el celular, tocá el botón WiFi.\n\n¡Listo! Se conecta solo."
+            android:textColor="#8B949E"
+            android:textSize="13sp"
+            android:lineSpacingMultiplier="1.4"
+            android:layout_marginBottom="24dp" />
+
+        <!-- Separador -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#21262D"
+            android:layout_marginBottom="24dp" />
+
+        <!-- USB -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="🔌  Por cable USB"
+            android:textColor="#3FB950"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="1. Conectá el cable USB entre el celular y la computadora.\n\n2. La primera vez que conectás el cable, el celular pregunta '¿Permitir depuración USB?' — tocá Permitir y marcá la opción 'Confiar en esta computadora'.\n\n   ¿No aparece ese mensaje? Seguí estos pasos:\n   → Andá a Ajustes del celular\n   → Buscá 'Información del teléfono'\n   → Tocá 'Número de compilación' 7 veces seguidas\n   → Volvé a Ajustes → ya aparece 'Opciones de desarrollador'\n   → Entrá ahí y activá 'Depuración USB'\n\n3. Abrí TabletDisplay en la computadora.\n\n4. En el celular, tocá el botón USB.\n\n¡Listo!"
+            android:textColor="#8B949E"
+            android:textSize="13sp"
+            android:lineSpacingMultiplier="1.4"
+            android:layout_marginBottom="24dp" />
+
+        <!-- Separador -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#21262D"
+            android:layout_marginBottom="24dp" />
+
+        <!-- Consejos -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="💡  Consejos"
+            android:textColor="#D29922"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="• Si la imagen se ve entrecortada, bajá los FPS o la calidad en la app de la computadora.\n\n• Para mejor calidad usá WiFi 5GHz o cable USB.\n\n• Si no se conecta por WiFi, asegurate de que ambos estén en la misma red (no datos móviles)."
+            android:textColor="#8B949E"
+            android:textSize="13sp"
+            android:lineSpacingMultiplier="1.4" />
+
+    </LinearLayout>
+</ScrollView>

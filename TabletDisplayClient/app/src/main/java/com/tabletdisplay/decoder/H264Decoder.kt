@@ -4,11 +4,12 @@ import android.media.MediaCodec
 import android.media.MediaFormat
 import android.util.Log
 import android.view.Surface
-import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
 
 private const val TAG = "H264Decoder"
 private const val MIME = "video/avc"
-private const val TIMEOUT_US = 0L
+private const val BUFFER_WAIT_MS = 16L  // one frame at 60fps
 
 class H264Decoder(
     private val surface: Surface,
@@ -17,8 +18,7 @@ class H264Decoder(
     private val onDecodeLatency: (Long) -> Unit
 ) {
     private var codec: MediaCodec? = null
-    private var configured = false
-    private val lastDecodeLatencyMs = AtomicLong(0)
+    private val inputBufferQueue = LinkedBlockingQueue<Int>(32)
 
     fun initialize() {
         val format = MediaFormat.createVideoFormat(MIME, width, height)
@@ -27,74 +27,62 @@ class H264Decoder(
         val c = MediaCodec.createDecoderByType(MIME)
         c.setCallback(object : MediaCodec.Callback() {
             override fun onInputBufferAvailable(codec: MediaCodec, index: Int) {
-                // Buffers are fed externally via queueFrame
+                inputBufferQueue.offer(index)
             }
 
             override fun onOutputBufferAvailable(
-                codec: MediaCodec,
-                index: Int,
-                info: MediaCodec.BufferInfo
+                codec: MediaCodec, index: Int, info: MediaCodec.BufferInfo
             ) {
-                val renderTime = System.currentTimeMillis()
                 val render = (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) == 0
                 codec.releaseOutputBuffer(index, render)
             }
 
             override fun onError(codec: MediaCodec, e: MediaCodec.CodecException) {
                 Log.e(TAG, "Codec error: ${e.message}, recoverable=${e.isRecoverable}")
-                if (e.isRecoverable) codec.reset() else reinitialize()
+                if (!e.isRecoverable) reinitialize()
             }
 
             override fun onOutputFormatChanged(codec: MediaCodec, format: MediaFormat) {
-                Log.i(TAG, "Output format changed: $format")
+                Log.i(TAG, "Output format: $format")
             }
         })
 
         c.configure(format, surface, null, 0)
         c.start()
         codec = c
-        configured = true
         Log.i(TAG, "H264Decoder initialized: ${width}x${height}")
     }
 
     private fun reinitialize() {
-        Log.w(TAG, "Reinitializing decoder after unrecoverable error")
-        try { codec?.release() } catch (_: Exception) {}
+        Log.w(TAG, "Reinitializing decoder")
+        try { codec?.stop(); codec?.release() } catch (_: Exception) {}
         codec = null
-        configured = false
+        inputBufferQueue.clear()
         initialize()
     }
 
     fun queueFrame(data: ByteArray, timestampUs: Long) {
         val c = codec ?: return
-        if (!configured) return
-
         val submitTime = System.currentTimeMillis()
 
         try {
-            val index = c.dequeueInputBuffer(TIMEOUT_US)
-            if (index < 0) {
-                Log.d(TAG, "No input buffer available, dropping frame")
+            val index = inputBufferQueue.poll(BUFFER_WAIT_MS, TimeUnit.MILLISECONDS)
+            if (index == null) {
+                Log.d(TAG, "No input buffer within ${BUFFER_WAIT_MS}ms, dropping frame")
                 return
             }
 
-            val buf = c.getInputBuffer(index) ?: run {
-                Log.e(TAG, "getInputBuffer returned null for index $index")
-                return
-            }
-
+            val buf = c.getInputBuffer(index) ?: return
             buf.clear()
             if (data.size > buf.capacity()) {
-                Log.w(TAG, "Frame too large for buffer: ${data.size} > ${buf.capacity()}")
+                Log.w(TAG, "Frame too large: ${data.size} > ${buf.capacity()}")
                 c.queueInputBuffer(index, 0, 0, timestampUs, 0)
                 return
             }
 
             buf.put(data)
             c.queueInputBuffer(index, 0, data.size, timestampUs, 0)
-
-            val latency = System.currentTimeMillis() - submitTime
-            onDecodeLatency(latency)
+            onDecodeLatency(System.currentTimeMillis() - submitTime)
         } catch (e: IllegalStateException) {
             Log.e(TAG, "queueFrame error: ${e.message}")
         }
@@ -108,6 +96,6 @@ class H264Decoder(
             Log.e(TAG, "Release error: ${e.message}")
         }
         codec = null
-        configured = false
+        inputBufferQueue.clear()
     }
 }

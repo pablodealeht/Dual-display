@@ -3,65 +3,93 @@
     android:id="@+id/rootLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000">
+    android:background="#0D1117">
 
-    <!-- Connection overlay (shown when not connected) -->
+    <!-- Connection overlay -->
     <LinearLayout
         android:id="@+id/connectionPanel"
-        android:layout_width="320dp"
+        android:layout_width="300dp"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:background="#CC1E1E1E"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="28dp"
+        android:background="@drawable/card_bg">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="6dp"
             android:text="TabletDisplay"
-            android:textColor="#FFFFFF"
+            android:textColor="#E6EDF3"
             android:textSize="22sp"
             android:textStyle="bold" />
 
-        <EditText
-            android:id="@+id/ipInput"
-            android:layout_width="match_parent"
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:hint="Server IP (default: 127.0.0.1)"
-            android:inputType="textNoSuggestions"
-            android:padding="12dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#888888"
-            android:background="#333333" />
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="28dp"
+            android:text="¿Cómo querés conectarte?"
+            android:textColor="#6E7681"
+            android:textSize="13sp" />
 
+        <!-- WiFi button -->
         <Button
-            android:id="@+id/connectButton"
+            android:id="@+id/wifiButton"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Connect via ADB" />
+            android:layout_height="56dp"
+            android:layout_marginBottom="12dp"
+            android:backgroundTint="#1F6FEB"
+            android:text="📶  WiFi"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
+        <!-- USB button -->
+        <Button
+            android:id="@+id/usbButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:backgroundTint="#238636"
+            android:text="🔌  USB (cable)"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <!-- Status -->
         <TextView
             android:id="@+id/statusText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="16dp"
             android:gravity="center"
             android:text=""
-            android:textColor="#AAAAAA"
+            android:textColor="#8B949E"
             android:textSize="13sp" />
+
+        <!-- Ayuda -->
+        <TextView
+            android:id="@+id/helpButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:text="¿Cómo funciona?"
+            android:textColor="#388bfd"
+            android:textSize="13sp"
+            android:padding="4dp" />
+
     </LinearLayout>
 
-    <!-- Video surface (shown when connected) -->
+    <!-- Video surface -->
     <SurfaceView
         android:id="@+id/surfaceView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:visibility="gone" />
+        android:visibility="invisible" />
 
-    <!-- Settings button (top right, shown when connected) -->
+    <!-- Disconnect button -->
     <Button
         android:id="@+id/settingsButton"
         android:layout_width="wrap_content"
@@ -69,7 +97,20 @@
         android:layout_gravity="top|end"
         android:layout_margin="8dp"
         android:alpha="0.7"
-        android:text="Disconnect"
+        android:text="Desconectar"
+        android:visibility="gone" />
+
+    <!-- Monitor switcher button -->
+    <Button
+        android:id="@+id/monitorButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_margin="8dp"
+        android:alpha="0.7"
+        android:text="🖥"
+        android:textSize="18sp"
+        android:paddingHorizontal="14dp"
         android:visibility="gone" />
 
     <!-- Latency overlay -->
@@ -87,7 +128,7 @@
         android:textSize="12sp"
         android:visibility="gone" />
 
-    <!-- Latency toggle button -->
+    <!-- Stats button -->
     <Button
         android:id="@+id/latencyToggleButton"
         android:layout_width="wrap_content"

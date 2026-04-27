@@ -10,6 +10,7 @@ public sealed unsafe class QuickSyncEncoder : IEncoder
     private SwsContext* _swsCtx = null;
     private bool _initialized;
     private long _pts;
+    private byte[]? _extradata;
 
     public string Name => "Intel Quick Sync (h264_qsv)";
 
@@ -36,8 +37,8 @@ public sealed unsafe class QuickSyncEncoder : IEncoder
             _ctx->gop_size = 60;
             _ctx->max_b_frames = 0;
 
-            ffmpeg.av_opt_set(_ctx->priv_data, "preset", "veryfast", 0);
-            ffmpeg.av_opt_set(_ctx->priv_data, "profile", "baseline", 0);
+            ffmpeg.av_opt_set(_ctx->priv_data, "preset", "medium", 0);
+            ffmpeg.av_opt_set(_ctx->priv_data, "profile", "main", 0);
             ffmpeg.av_opt_set_int(_ctx->priv_data, "async_depth", 1, 0);
 
             int ret = ffmpeg.avcodec_open2(_ctx, codec, null);
@@ -45,6 +46,13 @@ public sealed unsafe class QuickSyncEncoder : IEncoder
             {
                 Console.WriteLine($"[QuickSyncEncoder] avcodec_open2 failed: {ret}");
                 return false;
+            }
+
+            if (_ctx->extradata_size > 0)
+            {
+                _extradata = new byte[_ctx->extradata_size];
+                System.Runtime.InteropServices.Marshal.Copy((nint)_ctx->extradata, _extradata, 0, _extradata.Length);
+                Console.WriteLine($"[QuickSyncEncoder] Captured SPS/PPS extradata: {_extradata.Length} bytes");
             }
 
             _frame = ffmpeg.av_frame_alloc();
@@ -58,7 +66,7 @@ public sealed unsafe class QuickSyncEncoder : IEncoder
             _swsCtx = ffmpeg.sws_getContext(
                 width, height, AVPixelFormat.AV_PIX_FMT_BGRA,
                 width, height, AVPixelFormat.AV_PIX_FMT_NV12,
-                ffmpeg.SWS_BILINEAR, null, null, null);
+                ffmpeg.SWS_BICUBIC, null, null, null);
 
             _initialized = true;
             Console.WriteLine($"[QuickSyncEncoder] Initialized: {width}x{height} @ {fps}fps, {bitrateKbps}kbps");
@@ -77,17 +85,10 @@ public sealed unsafe class QuickSyncEncoder : IEncoder
 
         fixed (byte* src = rgbaData)
         {
-            byte*[] srcData = { src, null, null, null };
-            int[] srcLinesize = { width * 4, 0, 0, 0 };
-
+            byte*[] srcData = [src, null, null, null];
+            int[] srcLinesize = [width * 4, 0, 0, 0];
             ffmpeg.av_frame_make_writable(_frame);
-
-            fixed (byte** srcDataPtr = srcData)
-            fixed (int* srcLinesizePtr = srcLinesize)
-            {
-                ffmpeg.sws_scale(_swsCtx, srcDataPtr, srcLinesizePtr, 0, height,
-                    _frame->data, _frame->linesize);
-            }
+            ffmpeg.sws_scale(_swsCtx, srcData, srcLinesize, 0, height, _frame->data, _frame->linesize);
         }
 
         _frame->pts = _pts++;
@@ -102,11 +103,19 @@ public sealed unsafe class QuickSyncEncoder : IEncoder
         int recvRet = ffmpeg.avcodec_receive_packet(_ctx, _packet);
         if (recvRet < 0) return null;
 
-        byte[] data = new byte[_packet->size];
-        System.Runtime.InteropServices.Marshal.Copy((nint)_packet->data, data, 0, data.Length);
+        byte[] packetBytes = new byte[_packet->size];
+        System.Runtime.InteropServices.Marshal.Copy((nint)_packet->data, packetBytes, 0, packetBytes.Length);
+        bool isKeyframe = (_packet->flags & ffmpeg.AV_PKT_FLAG_KEY) != 0;
         ffmpeg.av_packet_unref(_packet);
 
-        return data;
+        if (isKeyframe && _extradata is { Length: > 0 })
+        {
+            byte[] combined = new byte[_extradata.Length + packetBytes.Length];
+            _extradata.CopyTo(combined, 0);
+            packetBytes.CopyTo(combined, _extradata.Length);
+            return combined;
+        }
+        return packetBytes;
     }
 
     public void Dispose()

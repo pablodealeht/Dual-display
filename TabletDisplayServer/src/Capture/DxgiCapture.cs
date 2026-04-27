@@ -94,7 +94,7 @@ public sealed class DxgiCapture : IDisposable
 
         try
         {
-            var result = _duplication.TryAcquireNextFrame(16, out frameInfo, out screenResource);
+            var result = _duplication.TryAcquireNextFrame(0, out frameInfo, out screenResource);
             if (result.Failure || screenResource == null)
                 return null;
 
@@ -122,7 +122,7 @@ public sealed class DxgiCapture : IDisposable
 
             return ScaleFrame(rawData, _captureWidth, _captureHeight, targetWidth, targetHeight);
         }
-        catch (SharpDXException ex) when (ex.ResultCode == ResultCode.AccessLost)
+        catch (SharpDXException ex) when (ex.ResultCode == SharpDX.DXGI.ResultCode.AccessLost)
         {
             Console.WriteLine("[DxgiCapture] Access lost, reinitializing duplication...");
             ReinitializeDuplication();
@@ -142,11 +142,26 @@ public sealed class DxgiCapture : IDisposable
         try
         {
             using var factory = new Factory1();
-            var adapter = factory.Adapters1[0];
-            using var output = adapter.Outputs[_monitorIndex];
-            using var output1 = output.QueryInterface<Output1>();
-            _duplication = output1.DuplicateOutput(_device!);
-            Console.WriteLine("[DxgiCapture] Duplication reinitialized");
+            int outputCount = 0;
+            foreach (var adapter in factory.Adapters1)
+            {
+                foreach (var output in adapter.Outputs)
+                {
+                    if (outputCount == _monitorIndex)
+                    {
+                        using var output1 = output.QueryInterface<Output1>();
+                        _duplication = output1.DuplicateOutput(_device!);
+                        output.Dispose();
+                        adapter.Dispose();
+                        Console.WriteLine("[DxgiCapture] Duplication reinitialized");
+                        return;
+                    }
+                    output.Dispose();
+                    outputCount++;
+                }
+                adapter.Dispose();
+            }
+            Console.WriteLine($"[DxgiCapture] Reinitialization failed: monitor {_monitorIndex} not found");
         }
         catch (Exception ex)
         {
@@ -162,21 +177,32 @@ public sealed class DxgiCapture : IDisposable
 
         for (int y = 0; y < dstH; y++)
         {
-            int srcY = (int)(y * scaleY);
-            if (srcY >= srcH) srcY = srcH - 1;
+            float srcYf = y * scaleY;
+            int y0 = (int)srcYf;
+            int y1 = Math.Min(y0 + 1, srcH - 1);
+            float fy = srcYf - y0;
+            float fy1 = 1f - fy;
 
             for (int x = 0; x < dstW; x++)
             {
-                int srcX = (int)(x * scaleX);
-                if (srcX >= srcW) srcX = srcW - 1;
+                float srcXf = x * scaleX;
+                int x0 = (int)srcXf;
+                int x1 = Math.Min(x0 + 1, srcW - 1);
+                float fx = srcXf - x0;
+                float fx1 = 1f - fx;
 
-                int srcOffset = (srcY * srcW + srcX) * 4;
-                int dstOffset = (y * dstW + x) * 4;
+                int o00 = (y0 * srcW + x0) * 4;
+                int o10 = (y0 * srcW + x1) * 4;
+                int o01 = (y1 * srcW + x0) * 4;
+                int o11 = (y1 * srcW + x1) * 4;
+                int dstOff = (y * dstW + x) * 4;
 
-                dst[dstOffset] = src[srcOffset];
-                dst[dstOffset + 1] = src[srcOffset + 1];
-                dst[dstOffset + 2] = src[srcOffset + 2];
-                dst[dstOffset + 3] = src[srcOffset + 3];
+                for (int c = 0; c < 4; c++)
+                {
+                    float top = src[o00 + c] * fx1 + src[o10 + c] * fx;
+                    float bot = src[o01 + c] * fx1 + src[o11 + c] * fx;
+                    dst[dstOff + c] = (byte)(top * fy1 + bot * fy);
+                }
             }
         }
 
