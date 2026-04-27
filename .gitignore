@@ -18,3 +18,8 @@ TabletDisplayClient/gradle/wrapper/gradle-wrapper.jar
 
 # Misc
 *.pdb
+
+# Large binaries (exceed GitHub 100MB limit)
+installer/vdd_control.zip
+installer/vdd_control/VDD Control.exe
+installer/vdd_control/Dependencies/devcon.exe
